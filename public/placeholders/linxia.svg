@@ -1,0 +1,11 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="48" fill="#0F172A"/>
+  <rect x="48" y="48" width="416" height="416" rx="32" fill="#111827"/>
+  <path d="M168 372C168 312.353 216.353 264 276 264C335.647 264 384 312.353 384 372V400H168V372Z" fill="#134E4A"/>
+  <circle cx="256" cy="200" r="88" fill="#E2E8F0"/>
+  <path d="M168 184C168 128.772 212.772 84 268 84H304C337.137 84 364 110.863 364 144V176H168V184Z" fill="#0B1120"/>
+  <circle cx="224" cy="198" r="10" fill="#0F172A"/>
+  <circle cx="292" cy="198" r="10" fill="#0F172A"/>
+  <path d="M226 236C236.667 246 249.333 251 264 251C278.667 251 291.333 246 302 236" stroke="#0F172A" stroke-width="8" stroke-linecap="round"/>
+  <text x="64" y="452" fill="#E2E8F0" font-family="Arial, sans-serif" font-size="28">Lin Xia / Ref</text>
+</svg>

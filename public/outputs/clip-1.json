@@ -1,0 +1,8 @@
+{
+  "mode": "mock-video-asset",
+  "taskId": "mock_seed_shot_1",
+  "projectSlug": "midnight-courier",
+  "shotTitle": "Shot 1: 暴雨入站",
+  "durationSec": 15,
+  "note": "Seed clip manifest used for dashboard demo."
+}

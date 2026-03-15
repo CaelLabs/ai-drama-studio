@@ -1,0 +1,13 @@
+{
+  "mode": "mock-export",
+  "createdAt": "2026-03-15T12:39:35.837Z",
+  "sourcePublicUrls": [
+    "/outputs/generated/cmmrq06ci0002uwpo6r46rvtf/shot-cmmrqqcvx0031uwdk2xl8jut5-1773578339853.json",
+    "/outputs/generated/cmmrq06ci0002uwpo6r46rvtf/shot-cmmrqqcw80035uwdku07zuc76-1773578349858.json",
+    "/outputs/generated/cmmrq06ci0002uwpo6r46rvtf/shot-cmmrqqcwu003fuwdkf29vry82-1773578344868.json",
+    "/outputs/generated/cmmrq06ci0002uwpo6r46rvtf/shot-cmmrqqcx6003luwdkl1migmh3-1773578344882.json",
+    "/outputs/generated/cmmrq06ci0002uwpo6r46rvtf/shot-cmmrqqcxq003vuwdk6g8lc3jx-1773578344906.json",
+    "/outputs/generated/cmmrq06ci0002uwpo6r46rvtf/shot-cmmrqqcy0003zuwdkhocm9xt6-1773578349881.json"
+  ],
+  "notice": "ffmpeg is unavailable or source clips are mocked, so this export is a simulated manifest for timeline review."
+}

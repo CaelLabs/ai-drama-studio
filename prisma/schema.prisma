@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  DRAFT
+  ACTIVE
+  EXPORTED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  DRAFT
+  QUEUED
+  GENERATING
+  SUCCESS
+  FAILED
+}
+
+enum ExportStatus {
+  DRAFT
+  QUEUED
+  PROCESSING
+  SUCCESS
+  FAILED
+}
+
+enum ProviderKind {
+  MOCK
+  JIMENG
+  SEEDANCE
+  KLING
+}
+
+enum AssetKind {
+  REFERENCE_IMAGE
+  SHOT_VIDEO
+  EXPORT_VIDEO
+  OTHER
+}
+
+model User {
+  id              String           @id @default(cuid())
+  email           String           @unique
+  name            String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  projects        Project[]
+  promptTemplates PromptTemplate[]
+}
+
+model Project {
+  id               String           @id @default(cuid())
+  userId           String
+  title            String
+  slug             String           @unique
+  logline          String?
+  storyText        String?
+  totalDurationSec Int              @default(120)
+  status           ProjectStatus    @default(DRAFT)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  characters       Character[]
+  scenes           Scene[]
+  shots            Shot[]
+  generationTasks  GenerationTask[]
+  videoAssets      VideoAsset[]
+  exportJobs       ExportJob[]
+
+  @@index([userId, createdAt])
+}
+
+model Character {
+  id                String          @id @default(cuid())
+  projectId         String
+  name              String
+  bio               String?
+  profileSummary    String?
+  visualDescription String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  project           Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  referenceImages   ReferenceImage[]
+  shotCharacters    ShotCharacter[]
+
+  @@index([projectId, createdAt])
+}
+
+model ReferenceImage {
+  id          String    @id @default(cuid())
+  characterId String
+  label       String
+  storagePath String
+  publicUrl   String
+  mimeType    String
+  fileSize    Int
+  createdAt   DateTime  @default(now())
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, createdAt])
+}
+
+model Scene {
+  id                 String   @id @default(cuid())
+  projectId          String
+  order              Int
+  title              String
+  summary            String
+  environmentSummary String
+  sourceExcerpt      String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shots              Shot[]
+
+  @@unique([projectId, order])
+  @@index([projectId])
+}
+
+model Shot {
+  id                 String           @id @default(cuid())
+  projectId          String
+  sceneId            String
+  order              Int
+  title              String
+  durationSec        Int
+  roleSummary        String
+  environmentSummary String
+  cameraInstruction  String
+  motionInstruction  String
+  negativePrompt     String
+  promptText         String
+  sourceExcerpt      String
+  status             TaskStatus       @default(DRAFT)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  project            Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scene              Scene            @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  shotCharacters     ShotCharacter[]
+  generationTasks    GenerationTask[]
+  videoAssets        VideoAsset[]
+
+  @@unique([projectId, order])
+  @@index([sceneId, order])
+  @@index([projectId, status])
+}
+
+model ShotCharacter {
+  shotId      String
+  characterId String
+  order       Int       @default(0)
+  shot        Shot      @relation(fields: [shotId], references: [id], onDelete: Cascade)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([shotId, characterId])
+  @@index([characterId])
+}
+
+model PromptTemplate {
+  id               String       @id
+  userId           String
+  name             String
+  provider         ProviderKind @default(MOCK)
+  positiveTemplate String
+  negativeTemplate String
+  isDefault        Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isDefault])
+}
+
+model GenerationTask {
+  id             String       @id @default(cuid())
+  projectId      String
+  shotId         String
+  provider       ProviderKind @default(MOCK)
+  status         TaskStatus   @default(DRAFT)
+  externalTaskId String?
+  attempts       Int          @default(0)
+  errorMessage   String?
+  inputSnapshot  Json
+  providerMetadata Json?
+  outputSnapshot Json?
+  queuedAt       DateTime?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  lastPolledAt   DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shot           Shot         @relation(fields: [shotId], references: [id], onDelete: Cascade)
+  videoAssets    VideoAsset[]
+
+  @@index([projectId, status])
+  @@index([shotId, createdAt])
+}
+
+model VideoAsset {
+  id               String          @id @default(cuid())
+  projectId        String
+  shotId           String?
+  generationTaskId String?
+  exportJobId      String?
+  kind             AssetKind
+  storagePath      String
+  publicUrl        String
+  mimeType         String
+  durationSec      Int?
+  metadata         Json?
+  createdAt        DateTime        @default(now())
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shot             Shot?           @relation(fields: [shotId], references: [id], onDelete: SetNull)
+  generationTask   GenerationTask? @relation(fields: [generationTaskId], references: [id], onDelete: SetNull)
+  exportJob        ExportJob?      @relation(fields: [exportJobId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, kind])
+  @@index([shotId, createdAt])
+  @@index([generationTaskId])
+  @@index([exportJobId])
+}
+
+model ExportJob {
+  id          String       @id @default(cuid())
+  projectId   String
+  status      ExportStatus @default(DRAFT)
+  errorMessage String?
+  outputPath  String?
+  publicUrl   String?
+  mimeType    String?
+  log         Json?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  videoAssets VideoAsset[]
+
+  @@index([projectId, createdAt])
+}
